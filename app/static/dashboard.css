@@ -337,3 +337,39 @@ td.numeric {
     text-align: center;
   }
 }
+.builds a {
+  color: var(--blue);
+  font-size: 0.9rem;
+}
+
+.builds > p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 8px 0 16px;
+}
+
+[data-builds] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
+  gap: 12px;
+}
+
+[data-builds] a {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-decoration: none;
+}
+
+[data-builds] a:is(:hover, :focus-visible) {
+  border-color: var(--blue);
+  background: var(--bg);
+}
+
+[data-builds] time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
