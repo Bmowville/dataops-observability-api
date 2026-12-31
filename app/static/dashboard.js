@@ -288,6 +288,30 @@ async function refreshBuilds() {
   }
 }
 
+function groupPanels(overview, alerts) {
+  const sections = [
+    [elements.actions, overview.recommended_actions],
+    [elements.pipelines, overview.pipeline_health],
+    [elements.quality, overview.quality_checks],
+    [elements.stale, overview.stale_pipeline_runs],
+    [elements.alertDeliveries, alerts],
+  ];
+  for (const [element, rows] of sections) {
+    element.closest("section").hidden = !rows.length;
+    if (element.tagName !== "TBODY") continue;
+    const headers = element.closest("table").querySelectorAll("th");
+    for (const row of element.rows) {
+      [...row.cells].forEach((cell, i) => { cell.dataset.label = headers[i].textContent; });
+    }
+  }
+  const empty = sections.every(([, rows]) => !rows.length);
+  const note = document.querySelector("[data-empty]");
+  note.hidden = !empty;
+  note.textContent = empty ? "No pipeline runs or checks have been reported yet." : "";
+  document.querySelector(".metric-grid").hidden = empty;
+  document.querySelector(".content-grid").hidden = empty;
+}
+
 async function refreshDashboard() {
   elements.refresh.disabled = true;
   const builds = refreshBuilds();
@@ -298,8 +322,13 @@ async function refreshDashboard() {
     ]);
     renderOverview(overview);
     renderAlertDeliveries(alertDeliveries);
+    groupPanels(overview, alertDeliveries);
   } catch (error) {
-    renderError(error);
+    const note = document.querySelector("[data-empty]");
+    note.hidden = false;
+    note.textContent = "Refresh failed. Any previous results may be out of date.";
+    elements.serviceStatus.textContent = "Unavailable";
+    elements.serviceStatus.className = "status-pill failed";
   } finally {
     await builds;
     elements.refresh.disabled = false;

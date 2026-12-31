@@ -40,7 +40,8 @@
         <div data-builds aria-live="polite">Loading build history...</div>
       </section>
 
-      <section class="metric-grid" aria-label="Operations summary">
+      <p data-empty hidden role="status"></p>
+      <section hidden class="metric-grid" aria-label="Operations summary">
         <article class="metric-card">
           <span class="label">Total runs</span>
           <strong data-total-runs>0</strong>
@@ -59,7 +60,7 @@
         </article>
       </section>
 
-      <section class="content-grid">
+      <section hidden class="content-grid">
         <section class="panel action-panel" aria-labelledby="actions-title">
           <div class="panel-header">
             <h2 id="actions-title">Recommended Actions</h2>
