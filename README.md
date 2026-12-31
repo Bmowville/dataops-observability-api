@@ -4,15 +4,11 @@
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A FastAPI service for tracking data pipeline runs, quality checks, and operational status.
+I use this dashboard to check whether a data job finished and whether the data looks right. For example, the weather job expects readings from four cities. If one is missing, I want to know which check failed.
 
-[Live dashboard](https://dataops-observability-api.vercel.app/dashboard) | [Interactive API docs](https://dataops-observability-api.vercel.app/docs) | [Service health](https://dataops-observability-api.vercel.app/health)
+[Open the dashboard](https://dataops-observability-api.vercel.app/dashboard) | [Try the API](https://dataops-observability-api.vercel.app/docs) | [Check the service](https://dataops-observability-api.vercel.app/health)
 
-The hosted dashboard is public and read-only. General ingestion writes require an API key; visitors do not need a hosting account.
-
-The service keeps operational metadata for data workflows in a small API surface with typed routes, database migrations, test coverage, Docker support, and CI quality gates.
-
-It is shaped as a lightweight operations layer for teams that need more than scattered logs but do not need a full observability platform. Pipelines can report run status and quality checks into the API, then operators can use the dashboard or metrics endpoints to see what needs attention first.
+Anyone can view the dashboard. Posting new runs normally requires an API key. The scheduled weather job has a separate way to identify itself.
 
 ![DataOps Operations Dashboard](docs/assets/dataops-dashboard.png)
 
@@ -28,25 +24,15 @@ The [scheduled weather job](https://github.com/Bmowville/data-engineering-lab/ac
 
 The weather endpoint accepts a short-lived [GitHub Actions identity](https://docs.github.com/en/actions/reference/security/oidc) for this workflow on main. Each run attempt can report once. The job cannot choose a pipeline name, write other records or change a previous result. Other ingestion endpoints still use the API key.
 
-## Product Direction
+## Using it with your own jobs
 
-Most pipeline monitoring tools stop at raw events, logs, or generic charts. This project is designed around the operator workflow:
-
-- one place to see current pipeline health
-- one response that combines run status, quality results, stale work, and recommended actions
-- a pipeline registry for owners, cadences, runbooks, and stale thresholds
-- a small dashboard that makes the API useful immediately after seeding sample data
-- integration-friendly endpoints for Airflow, dbt, cron jobs, GitHub Actions, or custom ETL scripts
-- optional API-key protection for ingestion writes when the service is exposed outside a local machine
-- webhook alerts for failed pipeline runs and quality checks that need operator attention
-- alert delivery audit history so operators can verify which receiver was notified
-- a codebase small enough for teams to adapt instead of adopting a heavy platform
+Register the job, who looks after it and how often it should run. Each time the job runs, send its status and any checks you made on the data. You can set up alerts for failed or canceled runs, warnings and failed checks. The delivery history shows whether each alert went through.
 
 See [docs/integrations.md](docs/integrations.md) for copy-paste examples that report pipeline events from Python jobs, GitHub Actions, Airflow, and dbt.
 
 See [docs/operating.md](docs/operating.md) for self-hosted Postgres operation, API-key setup, webhook configuration, backups, and upgrade notes.
 
-## Service Scope
+## How it's built
 
 - FastAPI application structure with versioned API routes
 - SQLAlchemy 2.0 models and session management
@@ -60,9 +46,7 @@ See [docs/operating.md](docs/operating.md) for self-hosted Postgres operation, A
 - Dockerfile and Compose setup for self-hosted Postgres service runs
 - GHCR publishing with commit-addressable SHA tags, an SBOM, and build provenance
 
-## Domain
-
-The API tracks operational metadata for data workflows:
+## What the API records
 
 - Pipeline registry: owner, source system, cadence, stale threshold, alert severity, runbook, and enabled status
 - Pipeline runs: source system, status, timing, records processed, and errors
@@ -111,7 +95,7 @@ Set `ALERT_WEBHOOK_URLS` to send operational alerts to Slack-compatible bridges,
 
 Webhook delivery attempts are persisted and exposed through `/api/v1/alerts/deliveries`, `/api/v1/alerts/deliveries/latest`, and the dashboard.
 
-## Run Quality Gates
+## Run the checks
 
 ```powershell
 ruff check .
