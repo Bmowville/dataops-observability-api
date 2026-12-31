@@ -24,3 +24,10 @@ def test_dashboard_assets_are_served(client: TestClient) -> None:
     assert style_response.status_code == 200
     assert "OVERVIEW_URL" in script_response.text
     assert "metric-grid" in style_response.text
+
+def test_public_build_history_and_icon(client: TestClient) -> None:
+    page = client.get("/dashboard").text
+    assert "data-builds" in page
+    assert "actions/workflows/ci.yml" in page
+    assert "/static/mark.svg" in page
+    assert client.get("/static/mark.svg").headers["content-type"].startswith("image/svg+xml")

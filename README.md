@@ -16,6 +16,12 @@ It is shaped as a lightweight operations layer for teams that need more than sca
 
 ![DataOps Operations Dashboard](docs/assets/dataops-dashboard.png)
 
+## Live build history
+
+The [dashboard](https://dataops-observability-api.vercel.app/dashboard) shows the five most recent builds triggered by pushes to main. Select a build to see its jobs and logs on GitHub. Refresh checks the public GitHub API directly from your browser. No sign-in or API key is required.
+
+The pipeline totals below count runs sent to the operations API. GitHub builds are kept separate. If GitHub limits requests, the dashboard still shows the service data and links to the build history.
+
 ## Product Direction
 
 Most pipeline monitoring tools stop at raw events, logs, or generic charts. This project is designed around the operator workflow:

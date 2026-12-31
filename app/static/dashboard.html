@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>DataOps Operations Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="/static/mark.svg" />
     <link rel="stylesheet" href="/static/dashboard.css" />
   </head>
   <body>
@@ -28,6 +29,15 @@
           <span class="label">Generated</span>
           <strong data-generated-at>Waiting for data</strong>
         </div>
+      </section>
+
+      <section class="panel builds" aria-labelledby="build-title">
+        <div class="panel-header">
+          <h2 id="build-title">Recent builds on main</h2>
+          <a href="https://github.com/Bmowville/dataops-observability-api/actions/workflows/ci.yml">All builds</a>
+        </div>
+        <p>Live results from GitHub Actions for this service. The pipeline counts below come from the operations database.</p>
+        <div data-builds aria-live="polite">Loading build history...</div>
       </section>
 
       <section class="metric-grid" aria-label="Operations summary">

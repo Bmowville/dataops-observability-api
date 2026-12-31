@@ -244,8 +244,53 @@ function renderError(error) {
   elements.actions.append(item);
 }
 
+// GitHub build results stay separate from the pipeline records in this service.
+const repo = "Bmowville/dataops-observability-api";
+const buildsUrl = "https://api.github.com/repos/" + repo +
+  "/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=5";
+
+function buildCard(run) {
+  if (!Number.isSafeInteger(run.id) || !Number.isSafeInteger(run.run_number)) {
+    throw new Error("Invalid run identifier");
+  }
+  const result = run.conclusion || run.status;
+  const link = document.createElement("a");
+  link.href = "https://github.com/" + repo + "/actions/runs/" + run.id;
+  const title = document.createElement("strong");
+  title.textContent = "Build #" + run.run_number;
+  const time = document.createElement("time");
+  time.dateTime = run.created_at;
+  time.textContent = formatDate(run.created_at);
+  const color = { success: "succeeded", failure: "failed", in_progress: "running" };
+  const pill = statusPill(color[result] || "queued");
+  pill.textContent = formatLabel(result);
+  link.append(title, time, pill);
+  return link;
+}
+
+async function refreshBuilds() {
+  const panel = document.querySelector("[data-builds]");
+  try {
+    const response = await fetch(buildsUrl, {
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error("Build history unavailable");
+    const { workflow_runs: runs } = await response.json();
+    if (!runs.length) {
+      panel.textContent = "No builds on main yet.";
+      return;
+    }
+    panel.replaceChildren(...runs.map(buildCard));
+  } catch {
+    panel.textContent = "Build history is unavailable. Open All builds to check GitHub.";
+  }
+}
+
 async function refreshDashboard() {
   elements.refresh.disabled = true;
+  const builds = refreshBuilds();
   try {
     const [overview, alertDeliveries] = await Promise.all([
       fetchJson(OVERVIEW_URL),
@@ -256,6 +301,7 @@ async function refreshDashboard() {
   } catch (error) {
     renderError(error);
   } finally {
+    await builds;
     elements.refresh.disabled = false;
   }
 }
