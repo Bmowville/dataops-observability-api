@@ -8,7 +8,7 @@ A FastAPI service for tracking data pipeline runs, quality checks, and operation
 
 [Live dashboard](https://dataops-observability-api.vercel.app/dashboard) | [Interactive API docs](https://dataops-observability-api.vercel.app/docs) | [Service health](https://dataops-observability-api.vercel.app/health)
 
-The hosted dashboard is public and read-only. Ingestion writes require an API key; visitors do not need a hosting account.
+The hosted dashboard is public and read-only. General ingestion writes require an API key; visitors do not need a hosting account.
 
 The service keeps operational metadata for data workflows in a small API surface with typed routes, database migrations, test coverage, Docker support, and CI quality gates.
 
@@ -21,6 +21,12 @@ It is shaped as a lightweight operations layer for teams that need more than sca
 The [dashboard](https://dataops-observability-api.vercel.app/dashboard) shows the five most recent builds triggered by pushes to main. Select a build to see its jobs and logs on GitHub. Refresh checks the public GitHub API directly from your browser. No sign-in or API key is required.
 
 The pipeline totals below count runs sent to the operations API. GitHub builds are kept separate. If GitHub limits requests, the dashboard still shows the service data and links to the build history.
+
+## Weather reports
+
+The [scheduled weather job](https://github.com/Bmowville/data-engineering-lab/actions/workflows/weather.yml) checks four cities every six hours. The dashboard records the checks completed before a failure and counts four records only after the job saves its results.
+
+The weather endpoint accepts a short-lived [GitHub Actions identity](https://docs.github.com/en/actions/reference/security/oidc) for this workflow on main. Each run attempt can report once. The job cannot choose a pipeline name, write other records or change a previous result. Other ingestion endpoints still use the API key.
 
 ## Product Direction
 
